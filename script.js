@@ -1,5 +1,3 @@
-// /* before code and / after code will block comment
-
 "use strict";
 
 async function getAllRecords() {
@@ -27,17 +25,19 @@ async function getAllRecords() {
                 let name = data.records[i].fields["Name"];
 
                 newHtml += `
-                
-                <div class="card" style="width: 18rem;">
-                <a href="index.html?id=${data.records[i].id}">${
-                images
-                    ? `<img class="card-img-top rounded" alt="${name}" src="${images[0].url}">`
-                    : ``
-                }
-                </a>
-                <div class="card-body">
-                    <h5 class="card-title">${name}</h5>
-                </div>
+                <div class="col-md-4 d-flex justify-content-center my-4">
+                  <div class="card h-100 w-100">
+                    <a href="index.html?id=${data.records[i].id}">
+                      ${
+                        images
+                          ? `<img class="card-img-top card-img-fixed" alt="${name}" src="${images[0].url}">`
+                          : ``
+                      }
+                    </a>
+                    <div class="card-body text-center">
+                      <h6 class="card-title mb-0">${name}</h6>
+                    </div>
+                  </div>
                 </div>
                 `;
             }
@@ -71,59 +71,47 @@ async function getOneRecord(id) {
       let size = data.fields["appointment setup"];
       let description = data.fields["Stars"];
     
-      let newHtml = `
-        <div class="card list mb-3">
-  <div class="row g-0">
-    <div class="col-md-4 d-flex justify-content-center align-items-center">
-     ${
-       images
-         ? `<img class="img-fluid back ms-4" alt="${name}" src="${images[0].url}">`
-         : ''
-     }
-    </div>
-    <div class="col-md-6 d-flex justify-content-center align-items-center desc">
-      <div class="card-body">
-        <h5 class="card-title bar">${name}</h5>
-        <p class="card-text">${price}</p>
-        <p class="card-text">${availability}></p>
+     let newHtml = `
+      <div class="card mb-4 p-3">
+        <div class="row g-3 align-items-center">
+          
+          <div class="col-md-4 text-center">
+            ${
+              images
+                ? `<img class="img-fluid rounded" alt="${name}" src="${images[0].url}">`
+                : ''
+            }
+          </div>
+
+          <div class="col-md-8">
+            <h3 class="mb-2">${name}</h3>
+            <p class="mb-1"><strong>Phone:</strong> ${price}</p>
+            <p class="mb-1"><strong>Availability:</strong> ${availability}</p>
+          </div>
+
+        </div>
       </div>
-    </div>
-  </div>
-</div>
 
-<div class="card list mb-3">
-  <div class="row g-0">
-       <div class="col-md-6 d-flex justify-content-center align-items-center">
-       <div class="card-body">
-       <div class="card-group hours mx-auto">
-  <div class="card list hours shift">
-    <div class="card-body">
-      <h4 class="card-title">🕔 Hours</h4>
-      <p class="card-text">${size}</p>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6">
+          <div class="card h-100 p-3">
+            <h5>🕔 Hours</h5>
+            <p>${size}</p>
+          </div>
+        </div>
 
-    </div>
-  </div>
-  <div class="card list hours">
-    <div class="card-body">
-      <h4 class="card-title">😁 🕔 Happy Hours</h4>
-      <p class="card-text">${medium}</p>
-</div>
-  </div>
-</div>
-<div class="moves">
-<table class="table misc">
-    <tbody>
-    <tr>
-      <th scope="row misc">Neighborhood</th>
-      <td class="card-text">${description}</td>
-    </tr>
-  </tbody>
-</table>
-</div>
-</div>
-</div>
-</div>
-</div>
+        <div class="col-md-6">
+          <div class="card h-100 p-3">
+            <h5>😁 🕔 Happy Hours</h5>
+            <p>${medium}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card p-3">
+        <h5>Neighborhood</h5>
+        <p>${description}</p>
+      </div>
       `;
 
       jobsResultElement.innerHTML = newHtml;
