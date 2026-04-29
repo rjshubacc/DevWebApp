@@ -26,8 +26,8 @@ async function getAllRecords() {
 
                 newHtml += `
                 <div class="col-md-4 d-flex justify-content-center my-4">
-                  <div class="card h-100 w-100">
-                    <a href="javascript:void(0)" onclick="getOneRecord('${data.records[i].id}')">
+                  <div class="card h-100 w-100"  onclick="getOneRecord('${data.records[i].id}')">
+                    <a href="javascript:void(0)">
                       ${
                         images
                           ? `<img class="card-img-top card-img-fixed" alt="${name}" src="${images[0].url}">`
@@ -35,7 +35,7 @@ async function getAllRecords() {
                       }
                     </a>
                     <div class="card-body text-center">
-                      <h6 class="card-title mb-0">${name}</h6>
+                      <h6 class="card-title mb-0" style="font-family: 'Limelight', serif;">${name}</h6>
                     </div>
                   </div>
                 </div>
