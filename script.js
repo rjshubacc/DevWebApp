@@ -27,7 +27,7 @@ async function getAllRecords() {
                 newHtml += `
                 <div class="col-md-4 d-flex justify-content-center my-4">
                   <div class="card h-100 w-100">
-                    <a href="index.html?id=${data.records[i].id}">
+                    <a href="javascript:void(0)" onclick="getOneRecord('${data.records[i].id}')">
                       ${
                         images
                           ? `<img class="card-img-top card-img-fixed" alt="${name}" src="${images[0].url}">`
@@ -46,81 +46,66 @@ async function getAllRecords() {
     }
 
 async function getOneRecord(id) {
-  let jobsResultElement = document.getElementById("content");
-
-  const options = {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer patu1wSfopRQ4f4b9.fdf6d617edecafd99a4aa66d1bb3e495f4fdf1287fc65e8b2a0ea26a64bc51c6`,
-    },
-  };
-
-  await fetch(
-    'https://api.airtable.com/v0/appf1VUeEUN6VV4Hu/Table%201',
-    options
-  )
-    .then((response) => response.json())
-    .then((data) => {
-      console.log(data); // response is a single object
-
-      let images = data.fields["Image"];
-      let name = data.fields["Name"];
-      let price = data.fields["Phone number"];
-      let availability = data.fields["Availability (walk in/appointment)"];
-      let medium = data.fields["Website"];
-      let size = data.fields["appointment setup"];
-      let description = data.fields["Stars"];
-    
-     let newHtml = `
-      <div class="card mb-4 p-3">
-        <div class="row g-3 align-items-center">
-          
-          <div class="col-md-4 text-center">
-            ${
-              images
-                ? `<img class="img-fluid rounded" alt="${name}" src="${images[0].url}">`
-                : ''
-            }
-          </div>
-
-          <div class="col-md-8">
-            <h3 class="mb-2">${name}</h3>
-            <p class="mb-1"><strong>Phone:</strong> ${price}</p>
-            <p class="mb-1"><strong>Availability:</strong> ${availability}</p>
-          </div>
-
-        </div>
+  const modalElement = document.getElementById('recordModal');
+  const modalBody = document.getElementById("modal-content-area");
+  
+  const bsModal = new bootstrap.Modal(modalElement);
+  
+  modalBody.innerHTML = `
+    <div class="d-flex justify-content-center">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
       </div>
+    </div>`;
+  
+  bsModal.show();
 
-      <div class="row g-3 mb-4">
-        <div class="col-md-6">
-          <div class="card h-100 p-3">
-            <h5>🕔 Hours</h5>
-            <p>${size}</p>
-          </div>
-        </div>
-
-        <div class="col-md-6">
-          <div class="card h-100 p-3">
-            <h5>😁 🕔 Happy Hours</h5>
-            <p>${medium}</p>
-          </div>
-        </div>
-      </div>
-
-      <div class="card p-3">
-        <h5>Neighborhood</h5>
-        <p>${description}</p>
-      </div>
-      `;
-
-      jobsResultElement.innerHTML = newHtml;
+  try {
+    const response = await fetch(`https://api.airtable.com/v0/appf1VUeEUN6VV4Hu/Table%201/${id}`, {
+      method: "GET",
+      headers: { Authorization: `Bearer patu1wSfopRQ4f4b9.fdf6d617edecafd99a4aa66d1bb3e495f4fdf1287fc65e8b2a0ea26a64bc51c6` }
     });
+    
+    const data = await response.json();
+    const f = data.fields;
+
+    const newHtml = `
+      <div class="container-fluid">
+        <div class="row g-4">
+          <div class="col-12">
+            ${f["Image"] ? `<img class="img-fluid rounded shadow-sm mb-3" src="${f["Image"][0].url}">` : ''}
+            <h2 class="fw-bold">${f["Name"]}</h2>
+            <hr>
+          </div>
+          <div class="col-md-6">
+            <p class="mb-1"><strong>Phone:</strong> ${f["Phone Number"]}</p>
+            <p class="mb-1"><strong>Availability:</strong> ${f["Availability (walk in/appointment)"]}</p>
+          </div>
+          <div class="col-md-6 border-start">
+            <h6>Hours</h6>
+            <p class="text-muted">${f["appointment setup"]}</p>
+            <h6>Website</h6>
+            <p class="text-muted">${f["Website"]}</p>
+          </div>
+          <div class="col-12 bg-light p-3 rounded">
+            <h6 class="fw-bold">Star Rating</h6>
+            <p class="mb-0">${f["Stars"]}</p>
+          </div>
+        </div>
+      </div>
+    `;
+
+    modalBody.innerHTML = newHtml;
+
+  } catch (error) {
+    console.error("Error:", error);
+    modalBody.innerHTML = `<div class="alert alert-danger">Failed to load details. Please try again.</div>`;
+  }
 }
 
 let idParams = window.location.search.split("?id=");
 if (idParams.length >= 2) {
-  getOneRecord(idParams[1]); // create detail view HTML w/ our id
+  getOneRecord(idParams[1]);
 } else {
-  getAllRecords(); // no id given, fetch summaries
+  getAllRecords();
 }
