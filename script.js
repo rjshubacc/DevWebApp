@@ -1,5 +1,14 @@
 "use strict";
 
+function formattedString(value) {
+  const items = value.split(",");
+
+  return `
+    <ul class="list-unstyled mb-0">
+      ${items.map(item => `<li>${item.trim()}</li>`).join("")}
+    </ul>
+  `;
+}
 
 async function getAllRecords() {
     let getResultElement = document.getElementById("content");
@@ -36,7 +45,7 @@ async function getAllRecords() {
                       }
                     </a>
                     <div class="card-body text-center">
-                      <h6 class="card-title mb-0" style="font-family: 'Limelight', serif;">${name}</h6>
+                      <h6 class="card-title mb-0" style="font-family: 'Limelight', serif; color: #007bff">${name}</h6>
                     </div>
                   </div>
                 </div>
@@ -70,64 +79,128 @@ async function getOneRecord(id) {
     const data = await response.json();
     const f = data.fields;
 
-    const hours = f["Hours"];
+    const address = f["Location"];
 
-    let formattedHours = "";
+    let directionsButton = "";
 
-    if (hours && hours !== "N/A") {
-      const splitHours = hours.match(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s[^M|T|W|F|S|]+/g);
+    if (address && address !== "N/A") {
+      const encodedAddress = encodeURIComponent(address);
 
-      formattedHours = `
-        <ul class="list-unstyled mb-0">
-          ${splitHours.map(item => `<li>${item.trim()}</li>`).join("")}
-        </ul>
+      directionsButton = `
+        <a href="https://www.google.com/maps?q=${encodedAddress}"
+          target="_blank"
+          class="btn btn-sm btn-primary mt-2">
+          Get Directions
+        </a>
       `;
     } else {
-      formattedHours = `<span class="text-muted">N/A</span>`;
+      directionsButton = `<span class="text-muted">No location available</span>`;
     }
+
+    let hours = f["Hours"];
+
+      let formattedHours =
+        hours && hours !== "N/A"
+          ? formattedString(hours)
+          : `<span class="text-muted">N/A</span>`;
 
 
     const newHtml = `
-      <div class="container-fluid">
-        <div class="row g-4">
-          <div class="col-12">
-            ${f["Image"] ? `<img class="img-fluid rounded shadow-sm mb-3" src="${f["Image"][0].url}">` : ''}
-            <h2 class="fw-bold">${f["Name"]}</h2>
-            <hr>
-          </div>
-          <div class="col-md-6">
-            <p class="mb-1"><strong>Phone:</strong> ${f["Phone Number"]}</p>
-            <p class="mb-1"><strong>Availability:</strong> ${f["Availability (walk in/appointment)"]}</p>
-            <p class="mb-1"><strong>Make an Appointment:</strong> ${f["appointment setup"] && f["appointment setup"] !== "N/A"
-              ? `<a href="${f["appointment setup"]}" target="_blank" class="btn btn-sm btn-primary">
-                  Book Appointment
-                </a>`
-              : `<span class="text-muted">No Online Appointment Scheduling</span>`
-            }
-          </div></p>
-            <p class="mb-1"><strong>Location:</strong> ${f["Location"]}</p>
-          </div>
-          <div class="col-md-6 border-start">
-            <h6>Hours</h6>
-            <div class="text-muted">
-              ${formattedHours}
-            </div>
-            <h6>Website</h6>
-            ${f["Website"] && f["Website"] !== "N/A"
-              ? `<a href="${f["Website"]}" target="_blank" class="btn btn-sm btn-primary">
-                  Visit Website
-                </a>`
-              : `<span class="text-muted">No Website Available</span>`
-            }
-          </div>
-          <div class="col-12 bg-light p-3 rounded">
-            <h6 class="fw-bold">Star Rating</h6>
-            <p class="mb-0">${f["Stars"]}</p>
-          </div>
-        </div>
-      </div>
-    `;
+<div class="container-fluid">
 
+  <!-- TOP SECTION -->
+  <div class="row g-4 align-items-start">
+
+    <!-- LEFT: IMAGE + NAME -->
+    <div class="col-md-6">
+
+      ${f["Image"] ? `
+        <img class="img-fluid rounded shadow-sm mb-3" src="${f["Image"][0].url}">
+      ` : ''}
+
+      <h2 class="fw-bold mb-2" style="font-family: 'Limelight', serif;">
+        ${f["Name"]}
+      </h2>
+
+    </div>
+
+    <!-- RIGHT: HOURS -->
+    <div class="col-md-6 border-start">
+
+      <h6 style="font-family: 'Limelight', serif;">Hours</h6>
+      <div class="text-muted">
+        ${formattedHours}
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="border-bottom my-3"></div>
+
+  <!-- DETAILS SECTION -->
+  <div class="row g-4">
+
+    <div class="col-md-6">
+
+      <p class="mb-1">
+        <strong style="font-family: 'Limelight', serif;">Phone:</strong>
+        ${f["Phone Number"]}
+      </p>
+
+      <p class="mb-1">
+        <strong style="font-family: 'Limelight', serif;">Availability:</strong>
+        ${f["Availability (walk in/appointment)"]}
+      </p>
+
+      <p class="mb-1">
+        <strong style="font-family: 'Limelight', serif;">Make an Appointment:</strong>
+        ${f["appointment setup"] && f["appointment setup"] !== "N/A"
+          ? `<a href="${f["appointment setup"]}" target="_blank" class="btn btn-sm btn-primary">
+              Book Appointment
+            </a>`
+          : `<span class="text-muted">No Online Appointment Scheduling</span>`
+        }
+      </p>
+
+    </div>
+
+    <div class="col-md-6">
+
+      <div class="mb-2">
+        <p class="mb-1">
+          <strong style="font-family: 'Limelight', serif;">Location:</strong>
+          ${f["Location"]}
+        </p>
+        ${directionsButton}
+      </div>
+
+      <h6 style="font-family: 'Limelight', serif;">Website</h6>
+
+      ${f["Website"] && f["Website"] !== "N/A"
+        ? `<a href="${f["Website"]}" target="_blank" class="btn btn-sm btn-primary">
+            Visit Website
+          </a>`
+        : `<span class="text-muted">No Website Available</span>`
+      }
+
+    </div>
+
+    <!-- BOTTOM SECTION -->
+    <div class="col-12 bg-light p-3 rounded">
+
+      <h6 class="fw-bold" style="font-family: 'Limelight', serif;">
+        Star Rating
+      </h6>
+
+      <p class="mb-0">${f["Stars"]}</p>
+
+    </div>
+
+  </div>
+</div>
+`;
     modalBody.innerHTML = newHtml;
 
   } catch (error) {

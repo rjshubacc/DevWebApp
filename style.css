@@ -11,16 +11,11 @@
     align-items: center;
 }
 
-/*
-.card {
-  display: flex;
-  flex-direction: column;
-}
-  */
 
 .card {
   border: 2px solid #bbb;
-
+    background-color: #070d3d !important;
+    
   box-shadow:
     0 6px 12px rgba(0,0,0,0.2),
     0 15px 35px rgba(0,0,0,0.25);
@@ -55,4 +50,9 @@
 .hero p {
   font-size: clamp(1rem, 2.5vw, 1.5rem);
    text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.9);
+}
+
+body {
+  font-family: 'Datatype' !important; 
+  background-color: #242423 !important;
 }
