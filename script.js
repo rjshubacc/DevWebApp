@@ -106,101 +106,94 @@ async function getOneRecord(id) {
 
 
     const newHtml = `
-<div class="container-fluid">
+      <div class="container-fluid">
 
-  <!-- TOP SECTION -->
-  <div class="row g-4 align-items-start">
+        <div class="row g-4 align-items-start">
+          <div class="col-md-6">
 
-    <!-- LEFT: IMAGE + NAME -->
-    <div class="col-md-6">
+            ${f["Image"] ? `
+              <img class="img-fluid rounded shadow-sm mb-3" src="${f["Image"][0].url}">
+            ` : ''}
 
-      ${f["Image"] ? `
-        <img class="img-fluid rounded shadow-sm mb-3" src="${f["Image"][0].url}">
-      ` : ''}
+            <h2 class="fw-bold mb-2" style="font-family: 'Limelight', serif;">
+              ${f["Name"]}
+            </h2>
 
-      <h2 class="fw-bold mb-2" style="font-family: 'Limelight', serif;">
-        ${f["Name"]}
-      </h2>
+          </div>
 
-    </div>
+          <div class="col-md-6 border-start">
 
-    <!-- RIGHT: HOURS -->
-    <div class="col-md-6 border-start">
+            <h6 style="font-family: 'Limelight', serif;">Hours</h6>
+            <div class="text-muted">
+              ${formattedHours}
+            </div>
 
-      <h6 style="font-family: 'Limelight', serif;">Hours</h6>
-      <div class="text-muted">
-        ${formattedHours}
+          </div>
+
+        </div>
+
+        <div class="border-bottom my-3"></div>
+
+        <div class="row g-4">
+
+          <div class="col-md-6">
+
+            <p class="mb-1">
+              <strong style="font-family: 'Limelight', serif;">Phone:</strong>
+              ${f["Phone Number"]}
+            </p>
+
+            <p class="mb-1">
+              <strong style="font-family: 'Limelight', serif;">Availability:</strong>
+              ${f["Availability (walk in/appointment)"]}
+            </p>
+
+            <p class="mb-1">
+              <strong style="font-family: 'Limelight', serif;">Make an Appointment:</strong>
+              ${f["appointment setup"] && f["appointment setup"] !== "N/A"
+                ? `<a href="${f["appointment setup"]}" target="_blank" class="btn btn-sm btn-primary">
+                    Book Appointment
+                  </a>`
+                : `<span class="text-muted">No Online Appointment Scheduling</span>`
+              }
+            </p>
+
+          </div>
+
+          <div class="col-md-6">
+
+            <div class="mb-2">
+              <p class="mb-1">
+                <strong style="font-family: 'Limelight', serif;">Location:</strong>
+                ${f["Location"]}
+              </p>
+              ${directionsButton}
+            </div>
+
+            <h6 style="font-family: 'Limelight', serif;">Website</h6>
+
+            ${f["Website"] && f["Website"] !== "N/A"
+              ? `<a href="${f["Website"]}" target="_blank" class="btn btn-sm btn-primary">
+                  Visit Website
+                </a>`
+              : `<span class="text-muted">No Website Available</span>`
+            }
+
+          </div>
+
+          <div class="col-12 bg-light p-3 rounded">
+
+            <h6 class="fw-bold" style="font-family: 'Limelight', serif;">
+              Star Rating
+            </h6>
+
+            <p class="mb-0">${f["Stars"]}</p>
+
+          </div>
+
+        </div>
       </div>
-
-    </div>
-
-  </div>
-
-  <!-- DIVIDER -->
-  <div class="border-bottom my-3"></div>
-
-  <!-- DETAILS SECTION -->
-  <div class="row g-4">
-
-    <div class="col-md-6">
-
-      <p class="mb-1">
-        <strong style="font-family: 'Limelight', serif;">Phone:</strong>
-        ${f["Phone Number"]}
-      </p>
-
-      <p class="mb-1">
-        <strong style="font-family: 'Limelight', serif;">Availability:</strong>
-        ${f["Availability (walk in/appointment)"]}
-      </p>
-
-      <p class="mb-1">
-        <strong style="font-family: 'Limelight', serif;">Make an Appointment:</strong>
-        ${f["appointment setup"] && f["appointment setup"] !== "N/A"
-          ? `<a href="${f["appointment setup"]}" target="_blank" class="btn btn-sm btn-primary">
-              Book Appointment
-            </a>`
-          : `<span class="text-muted">No Online Appointment Scheduling</span>`
-        }
-      </p>
-
-    </div>
-
-    <div class="col-md-6">
-
-      <div class="mb-2">
-        <p class="mb-1">
-          <strong style="font-family: 'Limelight', serif;">Location:</strong>
-          ${f["Location"]}
-        </p>
-        ${directionsButton}
-      </div>
-
-      <h6 style="font-family: 'Limelight', serif;">Website</h6>
-
-      ${f["Website"] && f["Website"] !== "N/A"
-        ? `<a href="${f["Website"]}" target="_blank" class="btn btn-sm btn-primary">
-            Visit Website
-          </a>`
-        : `<span class="text-muted">No Website Available</span>`
-      }
-
-    </div>
-
-    <!-- BOTTOM SECTION -->
-    <div class="col-12 bg-light p-3 rounded">
-
-      <h6 class="fw-bold" style="font-family: 'Limelight', serif;">
-        Star Rating
-      </h6>
-
-      <p class="mb-0">${f["Stars"]}</p>
-
-    </div>
-
-  </div>
-</div>
-`;
+      `;
     modalBody.innerHTML = newHtml;
 
   } catch (error) {
