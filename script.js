@@ -1,5 +1,6 @@
 "use strict";
 
+
 async function getAllRecords() {
     let getResultElement = document.getElementById("content");
 
@@ -21,10 +22,10 @@ async function getAllRecords() {
             let newHtml = "";
 
             for (let i = 0; i < data.records.length; i++) {
-                let images = data.records[i].fields["Image"];
-                let name = data.records[i].fields["Name"];
+              let images = data.records[i].fields["Image"];
+              let name = data.records[i].fields["Name"];
 
-                newHtml += `
+              newHtml += `
                 <div class="col-md-4 d-flex justify-content-center my-4">
                   <div class="card h-100 w-100"  onclick="getOneRecord('${data.records[i].id}')">
                     <a href="javascript:void(0)">
@@ -69,6 +70,23 @@ async function getOneRecord(id) {
     const data = await response.json();
     const f = data.fields;
 
+    const hours = f["Hours"];
+
+    let formattedHours = "";
+
+    if (hours && hours !== "N/A") {
+      const splitHours = hours.match(/(Mon|Tue|Wed|Thu|Fri|Sat|Sun)\s[^M|T|W|F|S|]+/g);
+
+      formattedHours = `
+        <ul class="list-unstyled mb-0">
+          ${splitHours.map(item => `<li>${item.trim()}</li>`).join("")}
+        </ul>
+      `;
+    } else {
+      formattedHours = `<span class="text-muted">N/A</span>`;
+    }
+
+
     const newHtml = `
       <div class="container-fluid">
         <div class="row g-4">
@@ -80,12 +98,27 @@ async function getOneRecord(id) {
           <div class="col-md-6">
             <p class="mb-1"><strong>Phone:</strong> ${f["Phone Number"]}</p>
             <p class="mb-1"><strong>Availability:</strong> ${f["Availability (walk in/appointment)"]}</p>
+            <p class="mb-1"><strong>Make an Appointment:</strong> ${f["appointment setup"] && f["appointment setup"] !== "N/A"
+              ? `<a href="${f["appointment setup"]}" target="_blank" class="btn btn-sm btn-primary">
+                  Book Appointment
+                </a>`
+              : `<span class="text-muted">No Online Appointment Scheduling</span>`
+            }
+          </div></p>
+            <p class="mb-1"><strong>Location:</strong> ${f["Location"]}</p>
           </div>
           <div class="col-md-6 border-start">
             <h6>Hours</h6>
-            <p class="text-muted">${f["appointment setup"]}</p>
+            <div class="text-muted">
+              ${formattedHours}
+            </div>
             <h6>Website</h6>
-            <p class="text-muted">${f["Website"]}</p>
+            ${f["Website"] && f["Website"] !== "N/A"
+              ? `<a href="${f["Website"]}" target="_blank" class="btn btn-sm btn-primary">
+                  Visit Website
+                </a>`
+              : `<span class="text-muted">No Website Available</span>`
+            }
           </div>
           <div class="col-12 bg-light p-3 rounded">
             <h6 class="fw-bold">Star Rating</h6>
@@ -103,7 +136,42 @@ async function getOneRecord(id) {
   }
 }
 
+async function getDropdownItem() {
+    let getResultElement = document.getElementById("dropdownItem");
+
+    await fetch(
+        'https://api.airtable.com/v0/appf1VUeEUN6VV4Hu/Table%201',
+        {
+        method: "GET",
+        headers: {
+            Authorization: `Bearer patu1wSfopRQ4f4b9.fdf6d617edecafd99a4aa66d1bb3e495f4fdf1287fc65e8b2a0ea26a64bc51c6`,
+        }
+    },)
+
+        .then((response) => response.json())
+        .then((data) => {
+            console.log(data);
+
+            getResultElement.innerHTML = "";
+
+            let newHtml = "";
+
+            for (let i = 0; i < data.records.length; i++) {
+              let name = data.records[i].fields["Name"];
+              let id = data.records[i].id;
+
+              newHtml += `
+              <a class="dropdown-item" href="#" onclick="getOneRecord('${id}')">
+                ${name}
+              </a>
+                `;
+            }
+            getResultElement.innerHTML = newHtml;
+        });
+    }
+
 let idParams = window.location.search.split("?id=");
+getDropdownItem();
 if (idParams.length >= 2) {
   getOneRecord(idParams[1]);
 } else {
